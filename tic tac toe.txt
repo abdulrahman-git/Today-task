@@ -1,0 +1,75 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# Create main window
+root = tk.Tk()
+root.title("Tic Tac Toe")
+root.resizable(False, False)
+
+# Game variables
+player = "X"
+buttons = [[None for _ in range(3)] for _ in range(3)]
+
+# Function to check winner
+def check_winner():
+    for i in range(3):
+        # Check rows
+        if buttons[i][0]["text"] == buttons[i][1]["text"] == buttons[i][2]["text"] != "":
+            highlight_winner([(i, 0), (i, 1), (i, 2)])
+            return True
+        # Check columns
+        if buttons[0][i]["text"] == buttons[1][i]["text"] == buttons[2][i]["text"] != "":
+            highlight_winner([(0, i), (1, i), (2, i)])
+            return True
+
+    # Check diagonals
+    if buttons[0][0]["text"] == buttons[1][1]["text"] == buttons[2][2]["text"] != "":
+        highlight_winner([(0, 0), (1, 1), (2, 2)])
+        return True
+    if buttons[0][2]["text"] == buttons[1][1]["text"] == buttons[2][0]["text"] != "":
+        highlight_winner([(0, 2), (1, 1), (2, 0)])
+        return True
+
+    # Check for draw
+    if all(buttons[i][j]["text"] != "" for i in range(3) for j in range(3)):
+        messagebox.showinfo("Draw", "It's a draw!")
+        reset_board()
+        return False
+    return False
+
+# Function to highlight winner cells
+def highlight_winner(cells):
+    for (i, j) in cells:
+        buttons[i][j].config(bg="lightgreen")
+    messagebox.showinfo("Winner!", f"Player {buttons[cells[0][0]][cells[0][1]]['text']} wins!")
+    reset_board()
+
+# Function when a button is clicked
+def on_click(i, j):
+    global player
+    if buttons[i][j]["text"] == "":
+        buttons[i][j]["text"] = player
+        buttons[i][j]["fg"] = "blue" if player == "X" else "red"
+        if not check_winner():
+            player = "O" if player == "X" else "X"
+
+# Function to reset board
+def reset_board():
+    global player
+    player = "X"
+    for i in range(3):
+        for j in range(3):
+            buttons[i][j].config(text="", bg="SystemButtonFace")
+
+# Create buttons (3x3 grid)
+for i in range(3):
+    for j in range(3):
+        buttons[i][j] = tk.Button(root, text="", font=('Arial', 24, 'bold'), width=5, height=2,
+                                  command=lambda i=i, j=j: on_click(i, j))
+        buttons[i][j].grid(row=i, column=j)
+
+# Add reset button
+reset_btn = tk.Button(root, text="Reset", font=('Arial', 14, 'bold'), command=reset_board, bg="orange")
+reset_btn.grid(row=3, column=0, columnspan=3, sticky="we")
+
+root.mainloop()
